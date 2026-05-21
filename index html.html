@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Pembelajaran Sistem Indera</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background: linear-gradient(135deg,#d7f0ff,#c9d6ff,#f0f7ff);
+}
+
+header{
+background: linear-gradient(90deg,#1e5ed8,#2b7cff);
+color:white;
+padding:25px;
+text-align:center;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 8px 20px rgba(0,0,0,0.15);
+margin-bottom:20px;
+}
+
+h2{
+color:#1e5ed8;
+}
+
+button{
+background:#2b7cff;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+margin-top:15px;
+}
+
+button:hover{
+background:#1e5ed8;
+}
+
+.question{
+font-size:22px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+.answer{
+background:#eef5ff;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.answer:hover{
+background:#dceaff;
+}
+
+#timer{
+font-size:26px;
+font-weight:bold;
+color:red;
+text-align:center;
+margin-bottom:15px;
+}
+
+.result{
+font-size:22px;
+line-height:2;
+}
+
+input{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+iframe{
+width:100%;
+height:350px;
+border:none;
+border-radius:15px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🧠 Media Pembelajaran Sistem Indera</h1>
+<p>Pendidikan Biologi</p>
+</header>
+
+<div class="container">
+
+<!-- PENJELASAN -->
+
+<div class="card">
+<h2>👁️ Mata</h2>
+<p>Mata berfungsi untuk melihat cahaya dan objek di sekitar.</p>
+<iframe src="https://sketchfab.com/models/d63f4d784d914e078196c13a9b650488/embed"></iframe>
+</div>
+
+<div class="card">
+<h2>👂 Telinga</h2>
+<p>Telinga berfungsi mendengar suara dan menjaga keseimbangan tubuh.</p>
+<iframe src="https://sketchfab.com/models/d171ebfefbb6453bb290f7c787c0f5db/embed"></iframe>
+</div>
+
+<div class="card">
+<h2>👃 Hidung</h2>
+<p>Hidung berfungsi sebagai indra penciuman.</p>
+<iframe src="https://sketchfab.com/models/8451417e97bd49e7ba90def247715fe2/embed"></iframe>
+</div>
+
+<div class="card">
+<h2>👅 Lidah</h2>
+<p>Lidah berfungsi mengecap rasa.</p>
+<iframe src="https://sketchfab.com/models/9502fee027034035b0bf72c8f67221c6/embed"></iframe>
+</div>
+
+<div class="card">
+<h2>✋ Kulit</h2>
+<p>Kulit berfungsi sebagai indra peraba.</p>
+<iframe src="https://sketchfab.com/models/a163c89313a94abcb299be60e0f52b08/embed"></iframe>
+</div>
+
+<!-- INPUT NAMA -->
+
+<div class="card" id="start-card">
+
+<h2>✍️ Masukkan Nama</h2>
+
+<input type="text" id="studentName" placeholder="Nama siswa">
+
+<button onclick="startQuiz()">Mulai Kuis</button>
+
+</div>
+
+<!-- QUIZ -->
+
+<div class="card" id="quiz-card" style="display:none;">
+
+<div id="timer">40</div>
+
+<div class="question" id="question"></div>
+
+<div id="answers"></div>
+
+<button onclick="nextQuestion()">Soal Berikutnya</button>
+
+</div>
+
+<!-- HASIL -->
+
+<div class="card" id="result-card" style="display:none;">
+
+<h2>🎉 Hasil Kuis</h2>
+
+<div class="result" id="result"></div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+addDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* FIREBASE */
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyABDhkga7UdLob0PKXPok7xQQz_zRvPGLQ",
+
+authDomain: "kuis-sistem-indera.firebaseapp.com",
+
+projectId: "kuis-sistem-indera",
+
+storageBucket: "kuis-sistem-indera.firebasestorage.app",
+
+messagingSenderId: "1043215508315",
+
+appId: "1:1043215508315:web:e840e5d01def618161307e"
+
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+/* =========================
+SOAL C2-C5
+========================= */
+
+const quizData = [
+
+{
+question:"Mengapa pupil mata membesar ketika berada di tempat gelap?",
+answers:[
+"Agar cahaya yang masuk ke mata lebih banyak",
+"Agar retina menjadi lebih kecil",
+"Agar lensa menjadi lebih tipis",
+"Agar kornea tidak rusak"
+],
+correct:"Agar cahaya yang masuk ke mata lebih banyak"
+},
+
+{
+question:"Seorang siswa sulit melihat tulisan di papan tulis dari jarak jauh. Kelainan yang kemungkinan dialami siswa tersebut adalah...",
+answers:[
+"Hipermetropi",
+"Miopi",
+"Presbiopi",
+"Katarak"
+],
+correct:"Miopi"
+},
+
+{
+question:"Bagian telinga yang berfungsi mengubah getaran suara menjadi impuls saraf adalah...",
+answers:[
+"Gendang telinga",
+"Tuba eustachius",
+"Koklea",
+"Daun telinga"
+],
+correct:"Koklea"
+},
+
+{
+question:"Mengapa seseorang yang sedang pilek biasanya sulit merasakan rasa makanan dengan jelas?",
+answers:[
+"Papila lidah rusak",
+"Indera pembau membantu memperkuat rasa makanan",
+"Lidah tidak menghasilkan air liur",
+"Saraf pada kulit terganggu"
+],
+correct:"Indera pembau membantu memperkuat rasa makanan"
+},
+
+{
+question:"Jika iris mata mengalami kerusakan, dampak yang paling mungkin terjadi adalah...",
+answers:[
+"Mata sulit mengatur jumlah cahaya yang masuk",
+"Mata tidak dapat membedakan warna",
+"Lensa tidak dapat memfokuskan bayangan",
+"Retina tidak menerima bayangan"
+],
+correct:"Mata sulit mengatur jumlah cahaya yang masuk"
+},
+
+{
+question:"Mengapa telinga berdenging setelah mendengar suara yang sangat keras dalam waktu lama?",
+answers:[
+"Gendang telinga terlalu banyak cairan",
+"Sel reseptor pendengaran mengalami gangguan",
+"Hidung tidak bekerja normal",
+"Lidah kehilangan kemampuan mengecap"
+],
+correct:"Sel reseptor pendengaran mengalami gangguan"
+},
+
+{
+question:"Perhatikan situasi berikut: tangan seseorang langsung ditarik ketika menyentuh benda panas. Peristiwa tersebut termasuk...",
+answers:[
+"Gerak sadar karena dikendalikan otak",
+"Gerak refleks karena respon berlangsung cepat",
+"Gerak pasif karena dipengaruhi otot",
+"Gerak biasa karena terjadi perlahan"
+],
+correct:"Gerak refleks karena respon berlangsung cepat"
+},
+
+{
+question:"Mengapa penggunaan earphone dengan volume terlalu tinggi secara terus-menerus dapat berbahaya?",
+answers:[
+"Dapat merusak sel pendengaran pada telinga dalam",
+"Menyebabkan lensa mata menebal",
+"Mengurangi fungsi indera peraba",
+"Membuat hidung kehilangan kemampuan membau"
+],
+correct:"Dapat merusak sel pendengaran pada telinga dalam"
+},
+
+{
+question:"Bagian mata yang berfungsi memfokuskan cahaya agar jatuh tepat di retina adalah...",
+answers:[
+"Iris",
+"Kornea",
+"Lensa",
+"Saraf optik"
+],
+correct:"Lensa"
+},
+
+{
+question:"Mengapa kulit disebut sebagai alat ekskresi sekaligus alat indera?",
+answers:[
+"Karena kulit menghasilkan darah",
+"Karena kulit memiliki saraf dan mengeluarkan keringat",
+"Karena kulit membantu pencernaan",
+"Karena kulit menghasilkan oksigen"
+],
+correct:"Karena kulit memiliki saraf dan mengeluarkan keringat"
+},
+
+{
+question:"Jika seseorang mengalami kerusakan pada saraf optik, akibat yang paling mungkin terjadi adalah...",
+answers:[
+"Gangguan penglihatan",
+"Gangguan pendengaran",
+"Gangguan penciuman",
+"Gangguan keseimbangan"
+],
+correct:"Gangguan penglihatan"
+},
+
+{
+question:"Mengapa kornea harus tetap bening?",
+answers:[
+"Agar cahaya dapat masuk dan diteruskan ke retina",
+"Agar warna mata terlihat cerah",
+"Agar pupil dapat membesar",
+"Agar mata menghasilkan air mata"
+],
+correct:"Agar cahaya dapat masuk dan diteruskan ke retina"
+},
+
+{
+question:"Saat naik gunung, telinga terkadang terasa berdengung. Hal ini terjadi karena...",
+answers:[
+"Perubahan tekanan udara memengaruhi gendang telinga",
+"Lensa mata mengalami perubahan",
+"Papila lidah tidak bekerja",
+"Retina kekurangan cahaya"
+],
+correct:"Perubahan tekanan udara memengaruhi gendang telinga"
+},
+
+{
+question:"Bagaimana cara kerja lidah dan hidung saat menikmati makanan?",
+answers:[
+"Keduanya bekerja sendiri-sendiri tanpa hubungan",
+"Hidung membantu memperkuat rasa yang diterima lidah",
+"Lidah membantu memperkuat pendengaran",
+"Hidung membantu kulit menerima rangsang"
+],
+correct:"Hidung membantu memperkuat rasa yang diterima lidah"
+},
+
+{
+question:"Mengapa seseorang dapat mengalami buta warna?",
+answers:[
+"Kerusakan pada sel kerucut retina",
+"Kerusakan pada kornea mata",
+"Kerusakan pada gendang telinga",
+"Kerusakan pada saraf kulit"
+],
+correct:"Kerusakan pada sel kerucut retina"
+},
+
+{
+question:"Bagian kulit yang paling berperan menerima rangsangan sentuhan adalah...",
+answers:[
+"Otot",
+"Ujung saraf",
+"Tulang",
+"Keringat"
+],
+correct:"Ujung saraf"
+},
+
+{
+question:"Seorang siswa berada di ruangan sangat terang lalu masuk ke ruangan gelap. Mengapa penglihatannya menjadi kurang jelas sesaat?",
+answers:[
+"Mata memerlukan waktu untuk menyesuaikan kerja pupil",
+"Lensa mata berhenti bekerja",
+"Kornea kehilangan fungsi",
+"Saraf optik tidak aktif"
+],
+correct:"Mata memerlukan waktu untuk menyesuaikan kerja pupil"
+},
+
+{
+question:"Mengapa menjaga kebersihan telinga penting dilakukan?",
+answers:[
+"Agar tidak terjadi penumpukan kotoran yang menghambat pendengaran",
+"Agar telinga menjadi lebih besar",
+"Agar warna telinga berubah",
+"Agar daun telinga semakin keras"
+],
+correct:"Agar tidak terjadi penumpukan kotoran yang menghambat pendengaran"
+},
+
+{
+question:"Jika seseorang kehilangan kemampuan merasakan panas dan dingin pada kulit, bagian yang kemungkinan terganggu adalah...",
+answers:[
+"Ujung saraf sensorik",
+"Retina",
+"Lensa mata",
+"Koklea"
+],
+correct:"Ujung saraf sensorik"
+},
+
+{
+question:"Mengapa cahaya harus difokuskan tepat di retina?",
+answers:[
+"Agar bayangan terlihat jelas",
+"Agar pupil dapat membesar",
+"Agar kornea menghasilkan air mata",
+"Agar iris berubah warna"
+],
+correct:"Agar bayangan terlihat jelas"
+}
+
+];
+
+/* VARIABLE */
+
+let current = 0;
+
+let score = 0;
+
+let wrong = 0;
+
+let student = "";
+
+let timer;
+
+let timeLeft = 40;
+
+/* START QUIZ */
+
+window.startQuiz = function(){
+
+student = document.getElementById("studentName").value;
+
+if(student === ""){
+
+alert("Isi nama terlebih dahulu");
+
+return;
+
+}
+
+document.getElementById("start-card").style.display = "none";
+
+document.getElementById("quiz-card").style.display = "block";
+
+loadQuestion();
+
+}
+
+/* LOAD QUESTION */
+
+function loadQuestion(){
+
+clearInterval(timer);
+
+timeLeft = 40;
+
+let q = quizData[current];
+
+document.getElementById("question").innerHTML =
+(current + 1) + ". " + q.question;
+
+let html = "";
+
+q.answers.forEach(a => {
+
+html += `
+<div class="answer">
+<label>
+<input type="radio" name="answer" value="${a}">
+${a}
+</label>
+</div>
+`;
+
+});
+
+document.getElementById("answers").innerHTML = html;
+
+startTimer();
+
+}
+
+/* TIMER */
+
+function startTimer(){
+
+document.getElementById("timer").innerHTML =
+"⏰ " + timeLeft + " detik";
+
+timer = setInterval(() => {
+
+timeLeft--;
+
+document.getElementById("timer").innerHTML =
+"⏰ " + timeLeft + " detik";
+
+if(timeLeft <= 0){
+
+wrong++;
+
+nextQuestion();
+
+}
+
+},1000);
+
+}
+
+/* NEXT QUESTION */
+
+window.nextQuestion = function(){
+
+clearInterval(timer);
+
+let selected =
+document.querySelector('input[name="answer"]:checked');
+
+if(selected){
+
+if(selected.value === quizData[current].correct){
+
+score++;
+
+}else{
+
+wrong++;
+
+}
+
+}
+
+current++;
+
+if(current < quizData.length){
+
+loadQuestion();
+
+}else{
+
+finish();
+
+}
+
+}
+
+/* FINISH */
+
+async function finish(){
+
+document.getElementById("quiz-card").style.display = "none";
+
+document.getElementById("result-card").style.display = "block";
+
+let nilai = score * 5;
+
+document.getElementById("result").innerHTML = `
+
+✅ Benar : ${score}<br>
+❌ Salah : ${wrong}<br>
+🏆 Nilai : ${nilai}
+
+`;
+
+await addDoc(collection(db,"scores"),{
+
+name: student,
+
+correct: score,
+
+wrong: wrong,
+
+score: nilai,
+
+time: new Date()
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
